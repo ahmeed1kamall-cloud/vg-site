@@ -266,13 +266,14 @@ var P={
  pum:{s:'microingredients-pumpkin-seed-oil-3000mg-with-saw-palmetto-300-softgels',n:'Pumpkin Seed Oil + Saw Palmetto',o:4500,p:4200,i:'1782152770681430738.jpg'},
  tes:{s:'micro-ingredients-testosterone-plus-advanced-15-in-1-240-softgels',n:'Testosterone+ 15-in-1',o:4100,p:3600,i:'1781790257810972178.jpg'},
  gin:{s:'ginseng',n:'Red Ginseng 2,250mg',o:3800,p:3500,i:'1746538571448119944.jpeg'},
+ ber:{s:'berberine',n:'Berberine 1500mg',o:3100,p:2750,i:'17465412'+'80602322409.jpg'},
  d10:{s:'vitamind3',n:'Vitamin D3 10,000 IU + K2',o:3199,p:2900,i:'17465384'+'08401373544.jpeg'}
 };
 var S=[
  {tab:{ar:'NatureBell',en:'NatureBell'},
   h:{ar:'ابدأ 2027 <em>بمناعة وطاقة أقوى</em>',en:'Start 2027 with <em>stronger immunity &amp; energy</em>'},
-  d:{ar:'د3 مع K2، مغنيسيوم جلايسينات وبروبيوتيك. عبوات كبيرة تكفيك شهور.',en:'D3 with K2, magnesium glycinate and probiotics. Big bottles that last for months.'},
-  cta:{ar:'تسوق عروض NatureBell',en:'Shop NatureBell deals'},u:'/collections/NatureBell',f:'d50',it:['mg','pro']},
+  d:{ar:'بربرين، مغنيسيوم جلايسينات وبروبيوتيك. عبوات كبيرة تكفيك شهور.',en:'Berberine, magnesium glycinate and probiotics. Big bottles that last for months.'},
+  cta:{ar:'تسوق عروض NatureBell',en:'Shop NatureBell deals'},u:'/collections/NatureBell',f:'ber',it:['mg','pro']},
  {tab:{ar:'Micro Ingredients',en:'Micro Ingredients'},
   h:{ar:'سنة جديدة.. <em>نشاط وحيوية من أول يوم</em>',en:'New year, <em>energy from day one</em>'},
   d:{ar:'<bdi>Testosterone+</bdi>، زيت بذور القرع، وجلوكوزامين للمفاصل. تركيبات أمريكية قوية.',en:'Testosterone+, pumpkin seed oil and glucosamine for joints. Strong US formulas.'},
