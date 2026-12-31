@@ -448,15 +448,30 @@ function mount(el,v){
 }
 if(Date.now()>END)return;
 var mounted=null;
+/* the old hero is hidden behind this banner: do not download its videos */
+function noVid(o){o.querySelectorAll('video').forEach(function(v){
+ var c=v.querySelectorAll('source[src]');if(!v.hasAttribute('src')&&!c.length)return;
+ v.autoplay=false;v.preload='none';v.pause();v.removeAttribute('src');c.forEach(function(x){x.removeAttribute('src')});v.load()})}
 function run(){
  var ex=document.getElementById('vg-hero');
  if(location.pathname!=='/'){if(ex)ex.remove();mounted=null;return}
  var old=document.querySelector('main section.rnw-hero');if(!old)return;
  var box=old.closest('.content_container');if(box&&box.style.display!=='none')box.style.display='none';
+ if(box)noVid(old);
  if(ex)return;
  var main=document.querySelector('main');if(!main)return;
  var el=document.createElement('section');el.id='vg-hero';main.insertBefore(el,main.firstElementChild);
  if(mounted)mounted.stop();mounted=mount(el,'A');
 }
 run();setInterval(run,700);
+/* react as soon as the theme adds the hero, before it is painted */
+new MutationObserver(function(m){for(var i=0;i<m.length;i++)if(m[i].addedNodes.length){run();return}}).observe(document.documentElement,{childList:true,subtree:true});
+})()}catch(e){console.error("vg",e)}
+
+/* home page: keep the footer below the fold until the content arrives (removed right after) */
+try{(function(){
+if(location.pathname!=='/')return;
+var s=document.createElement('style');s.id='vg-hold';s.textContent='main{min-height:100vh}';document.head.appendChild(s);
+var n=0,t=setInterval(function(){var m=document.querySelector('main'),h=0;if(m)[].forEach.call(m.children,function(c){h+=c.offsetHeight});
+ if(location.pathname!=='/'||(m&&m.querySelector('.content_container')&&h>innerHeight*1.5)||++n>50){clearInterval(t);s.remove()}},200);
 })()}catch(e){console.error("vg",e)}
