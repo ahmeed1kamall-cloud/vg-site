@@ -253,10 +253,11 @@ try{(function(){if(window.__vgFont)return;window.__vgFont=1;if(!document.querySe
 
 /* Card description ellipsis: theme's truncateText adds a broken "…" (Dec 2026) */
 try{(function(){if(window.__vgEll)return;window.__vgEll=1;var M='\u00e2\u20ac\u00a6';function fix(){var w=window;if(typeof w.truncateText==='function'&&!w.truncateText.__vg){var f=function(t,e){var a=String(t||'').trim();return!a||a.length<=e?a:a.slice(0,e).replace(/\s+\S*$/,'').trim()+'\u2026'};f.__vg=1;w.truncateText=f}document.querySelectorAll('.ab-pd-description').forEach(function(p){if(p.textContent.indexOf(M)<0)return;var tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),n;while(n=tw.nextNode()){if(n.__vgT==null&&n.nodeValue.indexOf(M)>-1)n.nodeValue=n.nodeValue.split(M).join('\u2026')}})}fix();setInterval(fix,700)})(); }catch(e){console.error("vg",e)}
-/* VG hero: New Year 2027 offers, light design (3 slides). Added Dec 27 2026. Hides itself after Jan 7 2027 and the theme banner shows again. */
+/* VG hero: New Year 2027 offers, light design (3 slides). Added Dec 27 2026. After Jan 7 2027 it turns into the permanent banner (no New Year parts, no countdown). Prices and stock come live from the store. */
 try{(function(){
 if(window.__vgHeroA)return;window.__vgHeroA=1;
 var END=new Date('2027-01-07T23:59:59+02:00').getTime();
+var NY=Date.now()<=END;
 var IMG='https://files.easy-orders.net/';
 var P={
  pro:{s:'200probiotics',n:'Probiotics 200 Billion',o:3100,p:2900,i:'1746541998851316569.jpg'},
@@ -287,6 +288,30 @@ var T={ey:{ar:'عروض رأس السنة · لحد 7 يناير',en:'New Year d
  left:{ar:'باقي على العرض',en:'Offer ends in'},d:{ar:'يوم',en:'days'},h:{ar:'ساعة',en:'hrs'},m:{ar:'دقيقة',en:'min'},
  t1:{ar:'أصلي من أمريكا',en:'Authentic US'},t2:{ar:'الدفع عند الاستلام',en:'Cash on delivery'},t3:{ar:'توصيل خلال يومين',en:'~2-day delivery'},
  buy:{ar:'اطلبه دلوقتي',en:'Order now'},prev:{ar:'السابق',en:'Previous'},next:{ar:'التالي',en:'Next'}};
+/* permanent texts, used after the New Year offer ends */
+if(!NY){
+ S[0].h={ar:'فيتامينات أمريكية أصلية <em>لمناعة وطاقة أقوى</em>',en:'Authentic US vitamins for <em>stronger immunity &amp; energy</em>'};
+ S[0].cta={ar:'تسوق NatureBell',en:'Shop NatureBell'};
+ S[1].h={ar:'تركيبات أمريكية قوية <em>للنشاط والحيوية</em>',en:'Strong US formulas for <em>energy &amp; vitality</em>'};
+ S[1].d={ar:'<bdi>Testosterone+</bdi>، زيت بذور القرع، وجلوكوزامين للمفاصل.',en:'Testosterone+, pumpkin seed oil and glucosamine for joints.'};
+ S[1].cta={ar:'تسوق Micro Ingredients',en:'Shop Micro Ingredients'};
+ S[2].h={ar:'اختيارات عملائنا.. <em>الأكثر طلبًا</em>',en:'Our customers\u2019 picks, <em>most ordered</em>'};
+ S[2].d={ar:'أكتر المنتجات اللي عملاءنا بيطلبوها، أصلية ومستوردة من أمريكا.',en:'The products our customers order most, authentic and imported from the US.'};
+ T.ey={ar:'فيتامينات ومكملات مستوردة من أمريكا',en:'Vitamins & supplements imported from the US'};
+ T.t3={ar:'توصيل في أسرع وقت',en:'Fast delivery'};
+}
+/* products that are in stock only; a slide whose main product sold out promotes the next one */
+var SS=S;
+function pick(){var a=S.map(function(s){var k=[s.f].concat(s.it).filter(function(x){return !P[x].x}),o={};for(var q in s)o[q]=s[q];o.f=k[0];o.it=k.slice(1);return o}).filter(function(s){return s.f});SS=a.length?a:S}
+/* live price and stock from the store */
+function live(done){
+ var ks=Object.keys(P),sl=ks.map(function(k){return P[k].s});
+ fetch('https://api.easy-orders.net/api/v1/products?fields=id,slug,price,sale_price,quantity,track_stock&filter=slug||$in||'+sl.join(',')+'&limit=50').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var a=Array.isArray(j)?j:j.data||[],m={},ch=false;if(!a.length)return;a.forEach(function(p){m[p.slug]=p});
+  ks.forEach(function(k){var x=P[k],p=m[x.s],o=x.o,n=x.p,out=true;
+   if(p){n=+(p.sale_price||p.price);o=+p.price;out=p.track_stock!==false&&+p.quantity<=0;if(!(n>0)){n=x.p;o=x.o}}
+   if(o!==x.o||n!==x.p||out!==!!x.x){x.o=o;x.p=n;x.x=out;ch=true}});
+  if(ch){pick();done()}}).catch(function(){})}
 function L(){return (document.documentElement.getAttribute('data-vg-lang')==='en')?'en':'ar'}
 function t(o){return o[L()]}
 function fmt(n){return n.toLocaleString('en-US')}
@@ -308,22 +333,22 @@ function fx(cols){var h='<div class="fx">',seed=7;function r(){seed=(seed*9301+4
  return h+'</div>'}
 function fw(cls,col){var l='';for(var k=0;k<12;k++){var a=k*30*Math.PI/180,x1=50+Math.cos(a)*14,y1=50+Math.sin(a)*14,x2=50+Math.cos(a)*(k%2?34:44),y2=50+Math.sin(a)*(k%2?34:44);l+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'"/>'}
  return '<svg class="fw '+cls+'" viewBox="0 0 100 100" stroke="'+col+'" stroke-width="3" stroke-linecap="round" fill="none">'+l+'<circle cx="50" cy="50" r="4" fill="'+col+'" stroke="none"/></svg>'}
-function price(x){return '<span class="np">'+fmt(x.p)+' <small>'+t(T.eg)+'</small></span><span class="op">'+fmt(x.o)+'</span>'}
+function price(x){return '<span class="np">'+fmt(x.p)+' <small>'+t(T.eg)+'</small></span>'+(x.o>x.p?'<span class="op">'+fmt(x.o)+'</span>':'')}
 
 /* ---------- Direction A: light, one big product spotlight ---------- */
 function slideA(s,i){var f=P[s.f];
  return '<div class="sl" data-i="'+i+'">'
- +'<div class="tx"><div class="ey">'+hny()+'<span class="eyt">'+t(T.ey)+'</span></div><h2>'+t(s.h)+'</h2><p class="ds">'+t(s.d)+'</p></div>'
- +'<a class="st" href="/products/'+f.s+'">'+fw('f1','#D9A640')+fw('f2','#C8102E')+fw('f3','#D9A640')+'<span class="ring"></span><span class="blob"></span><span class="yr">2027</span>'
+ +'<div class="tx"><div class="ey">'+(NY?hny():'<span class="dot"></span>')+'<span class="eyt">'+t(T.ey)+'</span></div><h2>'+t(s.h)+'</h2><p class="ds">'+t(s.d)+'</p></div>'
+ +'<a class="st" href="/products/'+f.s+'">'+(NY?fw('f1','#D9A640')+fw('f2','#C8102E')+fw('f3','#D9A640'):'')+'<span class="ring"></span><span class="blob"></span>'+(NY?'<span class="yr">2027</span>':'')
  +'<span class="ph"><img alt="'+f.n+'" src="'+IMG+f.i+'"></span>'
- +'<span class="stk"><small>'+t(T.save)+'</small><b>'+fmt(f.o-f.p)+'</b><small>'+t(T.eg)+'</small></span>'
+ +(f.o>f.p?'<span class="stk"><small>'+t(T.save)+'</small><b>'+fmt(f.o-f.p)+'</b><small>'+t(T.eg)+'</small></span>':'')
  +'<span class="tag"><span class="nm">'+f.n+'</span><span class="pp">'+price(f)+'</span></span></a>'
- +'<div class="act"><a class="cta" href="'+s.u+'">'+t(s.cta)+ARW+'</a><div class="cd">'+cd()+'</div></div>'
- +'<div class="mn">'+s.it.map(function(k){var x=P[k];return '<a class="mc" href="/products/'+x.s+'"><img alt="'+x.n+'" src="'+IMG+x.i+'"><span class="mt"><span class="nm">'+x.n+'</span><span class="pp">'+price(x)+'</span></span><span class="sv">-'+pct(x)+'%</span></a>'}).join('')+'</div>'
+ +'<div class="act"><a class="cta" href="'+s.u+'">'+t(s.cta)+ARW+'</a>'+(NY?'<div class="cd">'+cd()+'</div>':'')+'</div>'
+ +'<div class="mn">'+s.it.map(function(k){var x=P[k];return '<a class="mc" href="/products/'+x.s+'"><img alt="'+x.n+'" src="'+IMG+x.i+'"><span class="mt"><span class="nm">'+x.n+'</span><span class="pp">'+price(x)+'</span></span>'+(x.o>x.p?'<span class="sv">-'+pct(x)+'%</span>':'')+'</a>'}).join('')+'</div>'
  +'</div>'}
-function buildA(){var h=fx(['#D9A640','#C8102E','#1A1A1A','#f3cf7a'])+'<div class="hw"><div class="tabs">';
- S.forEach(function(s,i){h+='<button class="tab" data-i="'+i+'"><span>0'+(i+1)+'</span>'+t(s.tab)+'<i></i></button>'});
- h+='</div>'+S.map(slideA).join('')+trust()+'</div>';return h}
+function buildA(){var h=(NY?fx(['#D9A640','#C8102E','#1A1A1A','#f3cf7a']):'')+'<div class="hw"><div class="tabs">';
+ SS.forEach(function(s,i){h+='<button class="tab" data-i="'+i+'"><span>0'+(i+1)+'</span>'+t(s.tab)+'<i></i></button>'});
+ h+='</div>'+SS.map(slideA).join('')+trust()+'</div>';return h}
 var cssA=''
 +'#vg-hero.vA{background:#FBF5F1;color:#1A1A1A}'
 +'#vg-hero.vA .hb{position:absolute;inset:0;z-index:-1;background:radial-gradient(50% 70% at 20% 30%,rgba(200,16,46,.07),transparent 70%)}'
@@ -424,12 +449,13 @@ var cssBase='#vg-hero{container-type:inline-size;position:relative;direction:rtl
 +'@container (min-width:720px){#vg-hero .ar{display:flex;position:absolute;top:50%;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;cursor:pointer;z-index:2;border:1px solid rgba(127,127,127,.35);background:rgba(255,255,255,.12);color:inherit}#vg-hero .ar svg{width:18px;height:18px}#vg-hero .ar.p{right:12px}#vg-hero .ar.n{left:12px}}'
 +'@media (prefers-reduced-motion:reduce){#vg-hero .sl.on{animation:none}#vg-hero .tab.on i{animation:none;width:100%}}';
 
+var cssStd='#vg-hero .eyt{font-size:12.5px;font-weight:700}#vg-hero.vA .st{height:262px}#vg-hero.vA .ph{z-index:1}#vg-hero.vA .stk,#vg-hero.vA .tag{z-index:2}@container (min-width:720px){#vg-hero.vA .st{height:410px}#vg-hero .eyt{font-size:14px}}';
 function arrows(){return '<button class="ar p" aria-label="'+t(T.prev)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="ar n" aria-label="'+t(T.next)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>'}
 
 function mount(el,v){
- if(!document.getElementById('vg-hero-css')){var st=document.createElement('style');st.id='vg-hero-css';st.textContent=cssBase+cssA+cssFx;document.head.appendChild(st)}
+ if(!document.getElementById('vg-hero-css')){var st=document.createElement('style');st.id='vg-hero-css';st.textContent=cssBase+cssA+(NY?cssFx:cssStd);document.head.appendChild(st)}
  var cur=0,timer,DUR=6500,paused=false;
- function go(i){cur=(i+S.length)%S.length;
+ function go(i){cur=(i+SS.length)%SS.length;
   el.querySelectorAll('.tab').forEach(function(b,j){b.classList.toggle('on',j===cur)});
   el.querySelectorAll('.sl').forEach(function(s,j){s.classList.toggle('on',j===cur)});
   var b=el.querySelector('.tab.on i');if(b){b.style.animation='none';void b.offsetWidth;b.style.animation=''}
@@ -443,10 +469,9 @@ function mount(el,v){
  el.addEventListener('touchend',function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)<45)return;go(cur+((dx>0)===(L()==='ar')?1:-1))},{passive:true});
  setInterval(function(){el.querySelectorAll('.cd').forEach(function(c){c.innerHTML=cd()})},30000);
  new MutationObserver(function(){if(el.getAttribute('data-l')!==L())render()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-vg-lang']});
- render();
+ render();live(function(){cur=0;render()});
  return {go:go,stop:function(){paused=true;clearTimeout(timer)}};
 }
-if(Date.now()>END)return;
 var mounted=null;
 /* the old hero is hidden behind this banner: do not download its videos */
 function noVid(o){o.querySelectorAll('video').forEach(function(v){
@@ -455,11 +480,10 @@ function noVid(o){o.querySelectorAll('video').forEach(function(v){
 function run(){
  var ex=document.getElementById('vg-hero');
  if(location.pathname!=='/'){if(ex)ex.remove();mounted=null;return}
- var old=document.querySelector('main section.rnw-hero');if(!old)return;
- var box=old.closest('.content_container');if(box&&box.style.display!=='none')box.style.display='none';
+ var main=document.querySelector('main'),old=main&&main.querySelector('section.rnw-hero');if(!old&&!(main&&main.querySelector('.content_container')))return;
+ var box=old&&old.closest('.content_container');if(box&&box.style.display!=='none')box.style.display='none';
  if(box)noVid(old);
  if(ex)return;
- var main=document.querySelector('main');if(!main)return;
  var el=document.createElement('section');el.id='vg-hero';main.insertBefore(el,main.firstElementChild);
  if(mounted)mounted.stop();mounted=mount(el,'A');
 }
